@@ -12722,7 +12722,7 @@ if (typeof window !== 'undefined') {
                             <div v-if="wildIncomplete" style="margin-top:24px;color:#854314;font-weight:600;">
                                 牌组尚未完成 · 灾厄 {{ wildProgress.doom }}/3 · 负面特质 {{ wildProgress.neg }}/3
                             </div>
-                            <div v-else-if="currentClassSkillTree && remainingRP >= 0 && remainingPoints <= 0"
+                            <div v-else-if="openingSkillsReady && remainingRP >= 0 && remainingPoints <= 0"
                                 class="summary-ready-banner"
                                 style="margin-top:30px; font-size:1.2rem; color:var(--success); font-weight:700;">
                                 <i class="ri-checkbox-circle-fill"></i> 准备就绪！
@@ -13255,7 +13255,7 @@ if (typeof window !== 'undefined') {
                     selectedBaseClass.value = null;
                     starterShopSelection.value = [];
                     character.selectedTraits = draft?.bd.野狗卡组.特质 || [];
-                    skillTreeData.value = draft?.bd.合法 ? draft.bd.开局预设.skillTree : null;
+                    skillTreeData.value = draft?.bd.合法 ? (draft.bd.开局预设?.skillTree ?? {}) : null;
                     skillTreeForClass.value = '野狗';
                 }
                 let closeWildCards;
@@ -18523,6 +18523,8 @@ if (typeof window !== 'undefined') {
                     }
                     return null;
                 });
+                // 野狗技能由卡组提供，可以留空，不校验职业归属。
+                const openingSkillsReady = computed(() => isStrayDogMode.value || !!currentClassSkillTree.value);
 
                 const getDisplayRaceName = (raceName, customRaceData) => {
                     const raw = String(raceName || '').trim();
@@ -22394,8 +22396,7 @@ if (typeof window !== 'undefined') {
                     if (next) {
                         currentStep.value = next.id;
                     } else {
-                        // 校验技能树是否已生成
-                        if (!currentClassSkillTree.value) {
+                        if (!openingSkillsReady.value) {
                             alert('请先在「职业技能」步骤生成技能树后再创建角色。');
                             return;
                         }
@@ -24885,7 +24886,7 @@ ${JSON.stringify(sourcePayload, null, 2)}`;
                     // 自定义职业
                     isCustomClass, customClassName, customClassStyle, customClassWeapon, customClassCombatStyle,
                     // Skill Gen
-                    isGeneratingSkills, skillTreeData, currentClassSkillTree, skillGenerationError, generateSkillTree, reviseCurrentSkillTree, getSkillIcon, isSkillLocked, toggleSkillLock, hasSkillSoftWarning, getSkillSoftWarnings, currentSkillWarningCount,
+                    isGeneratingSkills, skillTreeData, currentClassSkillTree, openingSkillsReady, skillGenerationError, generateSkillTree, reviseCurrentSkillTree, getSkillIcon, isSkillLocked, toggleSkillLock, hasSkillSoftWarning, getSkillSoftWarnings, currentSkillWarningCount,
                     skillFlavorInput, selectedSkill, showSkillDetail, skillPopupPosition, closeSkillDetail,
                     isEditingSkill, skillEditDraft, skillEditError, startEditSkill, cancelEditSkill, saveSkillEdit,
                     generationTimer, formatTime, showSkillReadyBubble, goToSkillTree, usePresetAndWorldbook, useSegmentedSkillGeneration, skillGenerationPhaseText,
