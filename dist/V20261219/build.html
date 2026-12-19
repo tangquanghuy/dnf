@@ -12533,7 +12533,7 @@ if (typeof window !== 'undefined') {
                                         style="background:white; padding:6px 12px; border-radius:999px; font-size:0.88rem; border:1px solid rgba(45,106,79,0.2); color:var(--accent); font-weight:700;">
                                         <i class="ri-store-2-line"></i> {{ starterShopAvailable ?
                                         (starterShopSelectedItems.length + ' 件装备 / ' + starterShopSpentRP + ' RP') :
-                                        '固定开局物资' }}
+                                        (isStrayDogMode ? '命运卡册' : '固定开局物资') }}
                                     </span>
                                 </div>
                                 <div v-if="starterShopAvailable && starterShopSelectedItems.length"
@@ -20124,7 +20124,10 @@ if (typeof window !== 'undefined') {
                     return String(currentIdentityObj.value?.name || '默认出身').trim() || '默认出身';
                 });
                 const starterEquipmentSummaryText = computed(() => {
-                    if (isStrayDogMode.value) return wildSummary.value.装备?.join('、') || '未装配装备';
+                    if (isStrayDogMode.value) {
+                        const names = wildSummary.value.装备 || [];
+                        return names.length ? '放入装备箱，需手动穿戴：' + names.join('、') : '未领取装备';
+                    }
                     if (starterShopAvailable.value) {
                         if (!starterShopSelectedItems.value.length) return '未购入初始装备。';
                         return starterShopSelectedItems.value
@@ -22358,10 +22361,9 @@ if (typeof window !== 'undefined') {
                                 if (item.标签?.includes('野狗卡组')) delete person.装备列表[key];
                             }
                             for (const item of Object.values(fragment['人物.装备列表'])) {
-                                for (const old of Object.values(person.装备列表)) {
-                                    if (old.部位 === item.部位) old.装备箱 = true;
-                                }
-                                person.装备列表[buildStarterShopEquipmentKey(person.装备列表, item.名称)] = cloneJson(item);
+                                // 旧预设或旧版卡册可能仍标记为已穿戴。开局只入箱，穿戴时再结算词条。
+                                const key = buildStarterShopEquipmentKey(person.装备列表, item.名称);
+                                person.装备列表[key] = { ...cloneJson(item), 装备箱: true };
                             }
                         }
 
