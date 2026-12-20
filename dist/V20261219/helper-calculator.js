@@ -4508,7 +4508,7 @@
     }
 
     // ==========================================
-    // 楼层种子固定骰子池（供世界书「骰子规则」EJS 调用，异常时由模板自动回退宏掷骰）
+    // 骰子池（仅硬核模式按楼层锁定，供世界书「骰子规则」EJS 调用）
     // ==========================================
     const DICE_POOL_SPECS = Object.freeze({
         D20:  { faces: 20,  count: 16 },
@@ -4599,7 +4599,7 @@
         const st = getStHostContext(ejsHints);
         const chatArr = Array.isArray(ejsHints?.chat) ? ejsHints.chat : (Array.isArray(st?.chat) ? st.chat : null);
 
-        // 1) 解析会话级固定盐值（同存档恒定、跨存档不同，不污染 MVU 展示变量）
+        // 1) 硬核模式复用会话种子，普通模式每次生成都重新掷骰。
         const meta = (ejsHints?.chatMetadata && typeof ejsHints.chatMetadata === 'object')
             ? ejsHints.chatMetadata
             : (st?.chat_metadata && typeof st.chat_metadata === 'object' ? st.chat_metadata : null);
@@ -4610,7 +4610,9 @@
             ? `${String(chatArr[0]?.send_date || '')}|${String(chatArr[0]?.mes || '').slice(0, 48)}`
             : '';
 
-        if (meta) {
+        if (!isWildCardChat(chatArr)) {
+            chatSalt = `roll::${Date.now()}::${Math.random()}`;
+        } else if (meta) {
             if (typeof meta.__dnf_dice_seed === 'string' && meta.__dnf_dice_seed.trim()) {
                 chatSalt = meta.__dnf_dice_seed.trim();
             } else {
@@ -4626,7 +4628,7 @@
             chatSalt = `${rawCharKey}::${rawChatId || 'default-chat'}::${firstMsgAnchor}`;
         }
 
-        // 2) 解析目标 AI 回复楼层号（首次发送、重新生成、同楼层左滑右滑均锁定同一目标楼层）
+        // 2) 解析目标 AI 回复楼层号（首次发送、重新生成、同楼层左滑右滑对应同一目标楼层）
         let targetFloor = null;
         if (Number.isInteger(ejsHints?.targetFloor) && ejsHints.targetFloor >= 0) {
             targetFloor = ejsHints.targetFloor;
@@ -4727,13 +4729,9 @@
     // 脚本载入即刻同步挂载，避免首轮提示词装配早于异步 Mvu 初始化而触发不必要的回退
     mountDicePoolApi();
 
-    // 酒馆助手的变量管理器直接调用 replaceVariables，绕过 MVU 的结算事件。
-    // 仅拦截管理器界面，保留剧情、开局、抽卡和状态栏使用的变量接口。
-    function isWildCardChat() {
+    function isWildCardChat(chat = getStHostContext()?.chat) {
         const readFlag = data => data?.stat_data?.系统配置?.硬核模式;
-        const ctx = getStHostContext();
         // 新发言可能还没有变量。只读当前分支，向前找到最近一次明确的模式。
-        const chat = ctx?.chat;
         for (let i = (chat?.length || 0) - 1; i >= 0; i--) {
             const msg = chat[i];
             if (!msg || msg.is_system) continue;
@@ -4750,6 +4748,8 @@
         return false;
     }
 
+    // 酒馆助手的变量管理器直接调用 replaceVariables，绕过 MVU 的结算事件。
+    // 仅拦截管理器界面，保留剧情、开局、抽卡和状态栏使用的变量接口。
     function installWildVariableGuard() {
         const host = window.parent || window;
         const doc = host.document;
