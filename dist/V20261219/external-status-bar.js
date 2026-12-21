@@ -6086,8 +6086,7 @@ ${lockedSkillsJson}
     return String(item[effectKey] ?? item.效果 ?? '').trim();
   };
 
-  const buildEquipShopPurchaseRecord = (item) => {
-    const currentData = fetchLatestMvuData();
+  const buildEquipShopPurchaseRecord = (item, currentData = fetchLatestMvuData()) => {
     const equip = {
       类型: item.类型,
       部位: item.部位,
@@ -6311,7 +6310,8 @@ ${lockedSkillsJson}
     }
     const list = person.装备列表 ||= {};
     for (const item of Object.values(bd.MVU片段['人物.装备列表'])) {
-      list[buildEquipShopPurchaseKey(list, item)] = buildEquipShopPurchaseRecord(item);
+      // 卡册导出默认 1 级，按本次结算时的人物等级计算新装备的伤害和防御。
+      list[buildEquipShopPurchaseKey(list, item)] = buildEquipShopPurchaseRecord({ ...item, 等级: person.等级 }, data);
     }
     person.RP = rp;
     data.系统配置.野狗卡册 = archive;
