@@ -22235,7 +22235,7 @@ if (typeof window !== 'undefined') {
                                         for (const [k, v] of Object.entries(eq.bonuses)) { if (v) bonuses[k] = v; }
                                         ctData.装备列表[eq.name] = {
                                             类型: eq.type, 部位: eq.slot, 名称: eq.name, 品质: eq.quality,
-                                            等级: 1, 强化等级: 0, 属性加成: bonuses, 效果: eq.effect, 描述: eq.desc,
+                                            等级: startLevel, 强化等级: 0, 属性加成: bonuses, 效果: eq.effect, 描述: eq.desc,
                                             装备箱: false
                                         };
                                     }
@@ -22254,9 +22254,12 @@ if (typeof window !== 'undefined') {
                             } else if (teammateFullData[t.name]) {
                                 // 预设队友：直接写入完整数据
                                 const mateData = JSON.parse(JSON.stringify(teammateFullData[t.name]));
-                                // 高阶强者(法露特95/璐米欧儿85)等级固定，其余队友等级与主角一致
+                                // 固定等级队友保留原档案，其余队友和随身装备同步到实际开局等级。
                                 if (!FIXED_LEVEL_TEAMMATE_NAMES.has(t.name)) {
                                     mateData.等级 = startLevel;
+                                    for (const item of Object.values(mateData.装备列表 || {})) {
+                                        item.等级 = startLevel;
+                                    }
                                 }
                                 if (isStrayDogMode.value) {
                                     mateData.好感度 = 100;
@@ -22365,7 +22368,7 @@ if (typeof window !== 'undefined') {
                             for (const item of Object.values(fragment['人物.装备列表'])) {
                                 // 旧预设或旧版卡册可能仍标记为已穿戴。开局只入箱，穿戴时再结算词条。
                                 const key = buildStarterShopEquipmentKey(person.装备列表, item.名称);
-                                person.装备列表[key] = { ...cloneJson(item), 装备箱: true };
+                                person.装备列表[key] = { ...cloneJson(item), 等级: startLevel, 装备箱: true };
                             }
                         }
 
@@ -24282,7 +24285,10 @@ ${JSON.stringify(sourcePayload, null, 2)}`;
                     },
                     特质与专长: {
                         预设特质: cloneJson(character.selectedTraits),
-                        ...(wildDraft.value ? { 灾厄: cloneJson(wildDraft.value.bd.野狗卡组.灾厄), 装备: cloneJson(wildDraft.value.bd.野狗卡组.装备) } : {}),
+                        ...(wildDraft.value ? {
+                            灾厄: cloneJson(wildDraft.value.bd.野狗卡组.灾厄),
+                            装备: wildDraft.value.bd.野狗卡组.装备.map(item => ({ ...cloneJson(item), 等级: actualStartLevel.value }))
+                        } : {}),
                         自定义特质: cloneJson(customTraits),
                         自定义专长: cloneJson(customExpertise)
                     },
