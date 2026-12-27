@@ -13427,9 +13427,6 @@ ${CHARACTER_PROFILE_FORMAT_SAMPLE.trim()}
         document.querySelectorAll('.skill-slot.combo-ultimate.active[data-combo-info]').forEach(el => {
           el.addEventListener('click', function () {
             const info = JSON.parse(this.dataset.comboInfo);
-            const win = getParent();
-            const fn = win.rpg_status_bar_showPopup;
-            if (fn) { fn('combo', info.名称, info); return; }
             removePopup();
 
             const skillName = info.名称 || '';
