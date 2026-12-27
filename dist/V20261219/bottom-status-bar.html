@@ -11320,7 +11320,7 @@ ${CHARACTER_PROFILE_FORMAT_SAMPLE.trim()}
       };
 
       // ==================== 渲染函数 ====================
-      const amberMapDebugUrl = 'https://testingcf.jsdelivr.net/gh/tangquanghuy/dnf@latest/amber_sword_worldmap.html';
+      const amberMapDebugUrl = 'https://amber-sword-map.rown.dpdns.org/';
       let _amberMapEmbedSrcdoc = '';
       let _amberMapHydratedUrl = '';
       let _amberMapHydratingUrl = '';
@@ -13427,9 +13427,6 @@ ${CHARACTER_PROFILE_FORMAT_SAMPLE.trim()}
         document.querySelectorAll('.skill-slot.combo-ultimate.active[data-combo-info]').forEach(el => {
           el.addEventListener('click', function () {
             const info = JSON.parse(this.dataset.comboInfo);
-            const win = getParent();
-            const fn = win.rpg_status_bar_showPopup;
-            if (fn) { fn('combo', info.名称, info); return; }
             removePopup();
 
             const skillName = info.名称 || '';
